@@ -32,13 +32,13 @@ do
   size=${line##*:}  # el tamano es lo que va detras del ULTIMO ':'
   fname=${line%:*}  # y el nombre todo lo de alante
   n=$((n + 1))
-  # el primer fichero inicializa el minimo y el maximo (para capturar ficheros vacios)
-  if [ $n -eq 1 ] || [ $size -lt $minsize ]
+  # el primer fichero inicializa el minimo y el maximo (asi cuentan los vacios)
+  if [ "$n" -eq 1 ] || [ "$size" -lt "$minsize" ]
   then
     minsize=$size
     fnameminsize=$fname
   fi
-  if [ $n -eq 1 ] || [ $size -gt $maxsize ]
+  if [ "$n" -eq 1 ] || [ "$size" -gt "$maxsize" ]
   then
     maxsize=$size
     fnamemaxsize=$fname
@@ -46,12 +46,12 @@ do
   totalsize=$((totalsize + size))
 done < /tmp/lista_sz
 
-if [ $n -eq 0 ]
+if [ "$n" -eq 0 ]
 then
   echo "No hay ficheros en el directorio"
   exit 0
 fi
 
-echo "Tamano total: $totalsize"
-echo "Fichero mas grande: $fnamemaxsize -> $maxsize"
-echo "Fichero mas pequeno: $fnameminsize -> $minsize"
+echo "Tamano total: $totalsize bytes"
+echo "Fichero mas grande: $fnamemaxsize -> $maxsize bytes"
+echo "Fichero mas pequeno: $fnameminsize -> $minsize bytes"

@@ -21,7 +21,7 @@ int main(void)
   fd = open(SALIDA, O_WRONLY | O_CREAT | O_TRUNC, 0644);
   if (fd == -1)
   {
-    perror("open " SALIDA); // con perror me aseguro de sacar el mensaje de error real
+    perror("open " SALIDA); // perror saca el mensaje de error real
     exit(1);
   }
 
@@ -29,14 +29,16 @@ int main(void)
   if (dir == NULL)
   {
     perror("opendir");
-    close(fd); // por elegancia cerramos por si acaso aunque el SO lo cierra igualmente (podemos verlo con strace)
+    // por elegancia cierro, aunque el SO lo cierra igual (se ve con strace)
+    close(fd);
     exit(1);
   }
 
   errno = 0;
   while ((entry = readdir(dir)) != NULL)
   {
-    // uso lstat por seguridad, porque en FS de red tipo NFS o distribuidos puede no darnos el atributo correcto
+    // uso lstat por seguridad: en FS de red tipo NFS o distribuidos d_type
+    // puede no darnos el tipo correcto
     if (lstat(entry->d_name, &file_stat) == -1)
     {
       perror(entry->d_name); // aviso y sigo con el resto
@@ -44,10 +46,19 @@ int main(void)
       continue;
     }
 
-    if (S_ISREG(file_stat.st_mode)) // Omitimos directorios y enlaces como en la actividad 1
+    // omito directorios y enlaces, como en la actividad 1
+    if (S_ISREG(file_stat.st_mode))
     {
-      // en Linux ':' puede ir en un nombre, el script coge el tamaño tras el ÚLTIMO ':'
-      n = snprintf(linea, sizeof(linea), "%s:%lld\n", entry->d_name, (long long)file_stat.st_size);
+      // en Linux ':' puede ir en un nombre: el script coge el tamaño
+      // tras el ÚLTIMO ':'
+      n = snprintf(linea, sizeof(linea), "%s:%lld\n",
+                   entry->d_name, (long long)file_stat.st_size);
+      if (n < 0 || n >= (int)sizeof(linea)) // no debería pasar: NAME_MAX = 255
+      {
+        fprintf(stderr, "%s: no cabe en la linea\n", entry->d_name);
+        ret = 1;
+        break;
+      }
       if (write(fd, linea, n) != n)
       {
         perror("write " SALIDA);
@@ -58,7 +69,8 @@ int main(void)
     errno = 0;
   }
 
-  if (ret == 0 && errno != 0) // readdir ha devuelto NULL por un error, no por llegar al final
+  // readdir ha devuelto NULL por un error, no por llegar al final
+  if (ret == 0 && errno != 0)
   {
     perror("readdir");
     ret = 1;
