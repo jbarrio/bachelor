@@ -41,6 +41,11 @@ def run(name, instance, m, replica):
 
 
 def measure(name, instance, m):
+    """Tiempo de CPU de REPLICAS ejecuciones y memoria pico en una pasada aparte.
+
+    La memoria se mide con tracemalloc en otra ejecucion para que su coste no
+    infle los tiempos. Devuelve (fronteras, tiempos, KiB pico, info del BB).
+    """
     fronts = []
     times = []
     info = {}
@@ -59,6 +64,7 @@ def measure(name, instance, m):
 
 
 def check(front, instance, m):
+    """Asserts: rutas hamiltonianas, objetivos recalculados iguales y sin dominados."""
     n = len(instance["points"])
     for objectives, route in front:
         common.check_route(route, n)

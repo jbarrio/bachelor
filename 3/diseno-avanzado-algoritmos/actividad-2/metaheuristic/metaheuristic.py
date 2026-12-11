@@ -21,6 +21,15 @@ SEED = 2026
 
 
 def metaheuristic(instance, m, seed=SEED, iterations=ITERATIONS, weights=WEIGHTS):
+    """Simulated annealing con 2-opt y archivo de Pareto.
+
+    Para cada peso w parte de una ruta aleatoria y hace iterations pasos. Cada
+    vecino invierte un tramo de la ruta (2-opt); se acepta siempre si mejora
+    el coste y, si empeora, con probabilidad exp(-delta / T), con T bajando de
+    forma geometrica de T_START a T_END. Toda ruta viable aceptada entra en la
+    frontera, no solo la ultima de cada peso. Coste
+    O(len(weights) * iterations * (N + |F|)).
+    """
     rnd = random.Random(seed)
     n = len(instance["points"])
     # escalas para que distancia y riesgo pesen parecido en el coste
@@ -31,6 +40,7 @@ def metaheuristic(instance, m, seed=SEED, iterations=ITERATIONS, weights=WEIGHTS
 
     for w in weights:
         def cost(route):
+            """Coste escalar: w*d + (1-w)*r normalizados + 0,01 * recargas como desempate."""
             result = common.evaluate(route, instance, m)
             if result is None:
                 # ruta inviable por bateria: penalizo, pero guio por distancia

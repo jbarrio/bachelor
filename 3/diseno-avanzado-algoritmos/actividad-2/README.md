@@ -20,6 +20,7 @@ exact_bb/exact_bb.py           enfoque 1: branch-and-bound multiobjetivo
 geo_heuristic/geo_heuristic.py enfoque 2: envolvente convexa + insercion mas barata
 metaheuristic/metaheuristic.py enfoque 3: simulated annealing con 2-opt
 experiments.py                 experimento completo, tablas y graficas
+tests/test_algorithms.py       juego de pruebas (unittest)
 instances/                     dataset: n10, n15, n20 y n25 (destinos), 3 zonas no-fly cada una
 results/                       resultados de la ultima ejecucion (csv, png y salida de texto)
 ```
@@ -37,6 +38,14 @@ También acepta instancias concretas:
 ```
 % make run INSTANCES=instances/n10.json
 % python3 experiments.py instances/n10.json instances/n15.json
+```
+
+- Ejecutar los tests:
+
+Casos hechos a mano para la intersección de segmentos, la dominancia, el hipervolumen, la diversidad y la regla de la batería, y una comprobación de que el branch-and-bound devuelve exactamente la misma frontera que la fuerza bruta (todas las permutaciones) en mapas de 6, 7 y 8 destinos.
+
+```
+% make test
 ```
 
 - Ejecutar cada algoritmo suelto:

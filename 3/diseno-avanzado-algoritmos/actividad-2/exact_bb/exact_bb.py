@@ -16,6 +16,23 @@ MAX_NODES = 1000000
 
 
 def exact_bb(instance, m, max_nodes=MAX_NODES):
+    """Branch-and-bound multiobjetivo. Devuelve (frontera, nodos explorados, cortado).
+
+    Busqueda en profundidad sobre las rutas parciales que salen del hub, con
+    tres podas:
+    - cota de distancia y riesgo: lo acumulado mas, por cada vertice que aun
+      tiene que salir (el actual y los no visitados), su arista de salida mas
+      barata. Es valida porque en lo que queda de circuito cada uno de ellos
+      usa exactamente una arista de salida;
+    - cota de recargas: con la misma cota del consumo C, como el dron sale
+      lleno y cada recarga da como mucho otra bateria, K >= ceil(C / B) - 1.
+      Si un punto de la frontera es <= que las tres cotas, la rama esta
+      dominada;
+    - bateria: entre dos estaciones seguidas no se recarga, asi que si el
+      tramo desde la ultima estacion ya gasta mas de B la rama no es viable.
+    Si cortado es False la frontera es la exacta. En el peor caso el arbol
+    tiene del orden de N! nodos; cada nodo cuesta O(N log N + |F|).
+    """
     n = len(instance["points"])
     battery = instance["battery"]
     stations = set(instance["stations"])
@@ -33,6 +50,12 @@ def exact_bb(instance, m, max_nodes=MAX_NODES):
     visited[0] = True
 
     def search(d, r, c, rest_d, rest_r, rest_c, since_station):
+        """Expande la ruta parcial actual.
+
+        d, r, c: distancia, riesgo y consumo acumulados; rest_*: suma de las
+        aristas de salida mas baratas de los no visitados; since_station:
+        consumo desde la ultima estacion.
+        """
         nonlocal front, nodes, cut
         nodes += 1
         if nodes > max_nodes:

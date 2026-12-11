@@ -16,7 +16,11 @@ WEIGHTS = [0.0, 0.25, 0.5, 0.75, 1.0]
 
 
 def convex_hull(points):
-    # monotone chain de Andrew: devuelve los indices de la envolvente
+    """Indices de la envolvente convexa (cadena monotona de Andrew), O(N log N).
+
+    Ordena los puntos por x y construye la cadena inferior y la superior,
+    quitando el ultimo punto mientras no se gire a la izquierda.
+    """
     order = sorted(range(len(points)), key=lambda i: points[i])
     lower = []
     upper = []
@@ -32,6 +36,12 @@ def convex_hull(points):
 
 
 def insertion_tour(points, cost):
+    """Circuito por insercion mas barata a partir de la envolvente, O(N^3).
+
+    En cada paso prueba todos los destinos que faltan en todas las posiciones
+    del circuito y mete el que menos coste anade: cost[a][v] + cost[v][b] -
+    cost[a][b]. Devuelve el circuito empezando por el hub.
+    """
     tour = convex_hull(points)
     remaining = [i for i in range(len(points)) if i not in tour]
     while remaining:
@@ -50,6 +60,11 @@ def insertion_tour(points, cost):
 
 
 def geo_heuristic(instance, m, weights=WEIGHTS):
+    """Frontera aproximada: un circuito por cada peso w de w*d + (1-w)*r normalizados.
+
+    Cada circuito se evalua en los dos sentidos, porque la bateria no se
+    comporta igual. Coste O(len(weights) * N^3).
+    """
     points = [tuple(p) for p in instance["points"]]
     n = len(points)
     max_d = max(max(row) for row in m["dist"])

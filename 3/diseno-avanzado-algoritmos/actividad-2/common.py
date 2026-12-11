@@ -20,13 +20,22 @@ def load_instance(path):
 # ---------------------------------------------------------------- geometria
 
 def orientation(p, q, r):
-    # > 0 giro a la izquierda, < 0 a la derecha, 0 alineados
+    """Producto vectorial (q - p) x (r - p).
+
+    > 0 si p -> q -> r gira a la izquierda, < 0 si gira a la derecha y 0 si
+    los tres puntos estan alineados.
+    """
     return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
 
 
 def segments_intersect(p1, p2, q1, q2):
-    # test clasico con orientaciones: los extremos de cada segmento quedan a
-    # lados distintos del otro segmento
+    """True si los segmentos p1-p2 y q1-q2 se cortan en un punto interior.
+
+    Test clasico con orientaciones: se cortan si los extremos de cada segmento
+    quedan a lados distintos del otro (d1 y d2 de signo contrario, y d3 y d4
+    tambien). Los contactos en un extremo o los segmentos alineados no cuentan
+    como corte, y por eso las esquinas de las zonas se desplazan hacia fuera.
+    """
     d1 = orientation(q1, q2, p1)
     d2 = orientation(q1, q2, p2)
     d3 = orientation(p1, p2, q1)
@@ -35,7 +44,11 @@ def segments_intersect(p1, p2, q1, q2):
 
 
 def point_in_polygon(p, polygon):
-    # ray casting: cuento cuantos lados corta una semirrecta horizontal
+    """True si p esta dentro del poligono (ray casting).
+
+    Lanza una semirrecta horizontal hacia la derecha desde p y cuenta cuantos
+    lados corta: un numero impar de cortes significa que p esta dentro.
+    """
     inside = False
     n = len(polygon)
     for i in range(n):
@@ -49,8 +62,12 @@ def point_in_polygon(p, polygon):
 
 
 def visible(a, b, polygons):
-    # un tramo es valido si no corta ningun lado de ninguna zona no-fly
-    # y su punto medio no cae dentro (caso de ir de esquina a esquina por dentro)
+    """True si el tramo a-b se puede volar sin entrar en ninguna zona no-fly.
+
+    No puede cortar ningun lado de ninguna zona, y ademas su punto medio no
+    puede caer dentro de una, que es el caso de ir de una esquina a otra de la
+    misma zona por dentro (ahi no se corta ningun lado).
+    """
     for polygon in polygons:
         n = len(polygon)
         for i in range(n):
@@ -63,8 +80,12 @@ def visible(a, b, polygons):
 
 
 def segment_risk(a, b, zones):
-    # riesgo = km recorridos ponderados por la cercania a zonas sensibles
-    # (1 en el centro de la zona, 0 en su borde)
+    """Riesgo del tramo a-b: km recorridos ponderados por la cercania a las zonas.
+
+    Muestrea el tramo cada RISK_STEP km y, por cada zona sensible (x, y, radio),
+    suma 1 - distancia/radio por el trozo recorrido: vale 1 en el centro de la
+    zona y 0 a partir del borde.
+    """
     length = math.dist(a, b)
     steps = max(1, int(length / RISK_STEP))
     risk = 0.0
@@ -90,10 +111,15 @@ def corners(polygon, margin=0.05):
 
 
 def build_matrices(instance):
-    # Grafo de visibilidad: puntos de entrega + esquinas de las zonas no-fly,
-    # con arista entre dos nodos si se ven (tema de interseccion de segmentos).
-    # Dijkstra desde cada punto da el camino factible mas corto entre cada
-    # par de puntos, rodeando las zonas si hace falta.
+    """Matrices N x N de distancia, riesgo y consumo entre cada par de puntos.
+
+    Grafo de visibilidad: los nodos son los puntos de entrega mas las esquinas
+    de las zonas no-fly, con arista entre dos nodos si se ven (test de
+    interseccion de segmentos). Un Dijkstra desde cada punto da el camino
+    factible mas corto hasta los demas, rodeando las zonas si hace falta, y
+    sobre ese camino se suman el riesgo y el consumo.
+    Coste: O(V^2 * lados) la visibilidad y O(N * V^2 log V) los Dijkstra.
+    """
     points = [tuple(p) for p in instance["points"]]
     polygons = instance["nofly"]
     nodes = points + [c for polygon in polygons for c in corners(polygon)]
@@ -142,10 +168,13 @@ def build_matrices(instance):
 # ---------------------------------------------------------------- rutas
 
 def evaluate(route, instance, m):
-    # route empieza en el hub (0) y no repite el 0 al final.
-    # Devuelve (distancia, riesgo, recargas) o None si la bateria no llega.
-    # Regla de recarga: al pasar por una estacion se recarga solo si la bateria
-    # que queda no alcanza para llegar a la siguiente estacion de la ruta.
+    """Objetivos (distancia, riesgo, recargas) de una ruta, o None si no es viable.
+
+    route empieza en el hub (0) y no repite el 0 al final. El dron sale con la
+    bateria llena y, al pasar por una estacion, solo recarga si lo que le queda
+    no le llega hasta la siguiente estacion de la ruta. Si en algun tramo la
+    bateria baja de 0, la ruta no es viable. Coste O(N).
+    """
     battery = instance["battery"]
     stations = set(instance["stations"])
     stations.add(0)
@@ -178,11 +207,17 @@ def evaluate(route, instance, m):
 
 
 def dominates(a, b):
+    """True si a domina a b: no es peor en ningun objetivo y es mejor en alguno."""
     return all(x <= y for x, y in zip(a, b)) and any(x < y for x, y in zip(a, b))
 
 
 def pareto_add(front, objectives, route):
-    # front: lista de (objetivos, ruta) sin dominados entre si
+    """Intenta meter una solucion en la frontera y devuelve la frontera nueva.
+
+    front es una lista de (objetivos, ruta) sin dominados entre si. Si algun
+    punto domina a la solucion (o es igual), no entra; si entra, se quitan los
+    puntos a los que domina. Coste O(|F|).
+    """
     for f, _ in front:
         if dominates(f, objectives) or f == objectives:
             return front
@@ -194,12 +229,18 @@ def pareto_add(front, objectives, route):
 # ---------------------------------------------------------------- medidas
 
 def normalize(points, ideal, nadir):
+    """Lleva (distancia, riesgo) a [0, 1] con el mejor (ideal) y el peor (nadir) valor."""
     return [((d - ideal[0]) / (nadir[0] - ideal[0]), (r - ideal[1]) / (nadir[1] - ideal[1]))
             for d, r in points]
 
 
 def hypervolume(points, ref=(1.1, 1.1)):
-    # area dominada en (distancia, riesgo) normalizados hasta el punto de referencia
+    """Area del plano (distancia, riesgo) normalizado que domina la frontera hasta ref.
+
+    Ordena los puntos por distancia, se queda con los que bajan el riesgo y
+    suma los rectangulos que forma cada uno con el anterior y el punto de
+    referencia. Con ref = (1,1; 1,1) el maximo teorico es 1,21.
+    """
     front2 = []
     for p in sorted(set(points)):
         if not front2 or p[1] < front2[-1][1]:
@@ -214,7 +255,7 @@ def hypervolume(points, ref=(1.1, 1.1)):
 
 
 def diversity(points):
-    # distancia media entre cada par de soluciones (en el espacio normalizado)
+    """Distancia media entre cada par de soluciones, en el espacio normalizado."""
     if len(points) < 2:
         return 0.0
     total = 0.0
@@ -227,7 +268,7 @@ def diversity(points):
 
 
 def check_route(route, n):
-    # circuito hamiltoniano: sale del hub y visita cada destino una sola vez
+    """Comprueba que la ruta es un circuito hamiltoniano que sale del hub."""
     assert route[0] == 0, "route must start at the hub"
     assert sorted(route) == list(range(n)), "route must visit every point once"
 
