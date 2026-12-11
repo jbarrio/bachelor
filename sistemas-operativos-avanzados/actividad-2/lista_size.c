@@ -29,7 +29,7 @@ int main(void)
   if (dir == NULL)
   {
     perror("opendir");
-    // por elegancia cierro, aunque el SO lo cierra igual (se ve con strace)
+    // por elegancia cierro, aunque el SO lo cierra igual al acabar el proceso
     close(fd);
     exit(1);
   }
@@ -37,8 +37,8 @@ int main(void)
   errno = 0;
   while ((entry = readdir(dir)) != NULL)
   {
-    // uso lstat por seguridad: en FS de red tipo NFS o distribuidos d_type
-    // puede no darnos el tipo correcto
+    // uso lstat y no d_type porque no todos los FS lo rellenan: puede venir
+    // como DT_UNKNOWN, y lstat siempre da el tipo real
     if (lstat(entry->d_name, &file_stat) == -1)
     {
       perror(entry->d_name); // aviso y sigo con el resto

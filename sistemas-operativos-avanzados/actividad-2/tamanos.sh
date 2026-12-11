@@ -31,6 +31,13 @@ while IFS= read -r line
 do
   size=${line##*:}  # el tamano es lo que va detras del ULTIMO ':'
   fname=${line%:*}  # y el nombre todo lo de alante
+  # el tamano tiene que ser un numero: si no, no lo meto en $(( )), porque
+  # bash evaluaria el texto como expresion y podria ejecutar ordenes
+  if [[ ! $size =~ ^[0-9]+$ ]]
+  then
+    echo "linea ignorada, tamano no numerico: $line" >&2
+    continue
+  fi
   n=$((n + 1))
   # el primer fichero inicializa el minimo y el maximo (asi cuentan los vacios)
   if [ "$n" -eq 1 ] || [ "$size" -lt "$minsize" ]
