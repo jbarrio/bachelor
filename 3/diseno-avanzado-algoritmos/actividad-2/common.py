@@ -9,7 +9,7 @@ import json
 import math
 
 RISK_STEP = 0.1        # km entre muestras al calcular el riesgo de un tramo
-CONSUMPTION_RISK = 0.5 # el riesgo tambien gasta bateria (rodeos, viento entre edificios...)
+CONSUMPTION_RISK = 0.5 # el riesgo tambien gasta bateria (rodeos, viento...)
 
 
 def load_instance(path):
@@ -229,13 +229,15 @@ def pareto_add(front, objectives, route):
 # ---------------------------------------------------------------- medidas
 
 def normalize(points, ideal, nadir):
-    """Lleva (distancia, riesgo) a [0, 1] con el mejor (ideal) y el peor (nadir) valor."""
-    return [((d - ideal[0]) / (nadir[0] - ideal[0]), (r - ideal[1]) / (nadir[1] - ideal[1]))
+    """Lleva (distancia, riesgo) a [0, 1] con el mejor (ideal) y el peor (nadir)."""
+    return [((d - ideal[0]) / (nadir[0] - ideal[0]),
+             (r - ideal[1]) / (nadir[1] - ideal[1]))
             for d, r in points]
 
 
 def hypervolume(points, ref=(1.1, 1.1)):
-    """Area del plano (distancia, riesgo) normalizado que domina la frontera hasta ref.
+    """Area del plano (distancia, riesgo) normalizado que domina la frontera
+    hasta ref.
 
     Ordena los puntos por distancia, se queda con los que bajan el riesgo y
     suma los rectangulos que forma cada uno con el anterior y el punto de

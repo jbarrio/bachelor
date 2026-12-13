@@ -40,6 +40,12 @@ También acepta instancias concretas:
 % python3 experiments.py instances/n10.json instances/n15.json
 ```
 
+Para redibujar solo las gráficas a partir de `results/*.csv`, sin repetir las medidas:
+
+```
+% python3 experiments.py --plots
+```
+
 - Ejecutar los tests:
 
 Casos hechos a mano para la intersección de segmentos, la dominancia, el hipervolumen, la diversidad y la regla de la batería, y una comprobación de que el branch-and-bound devuelve exactamente la misma frontera que la fuerza bruta (todas las permutaciones) en mapas de 6, 7 y 8 destinos.

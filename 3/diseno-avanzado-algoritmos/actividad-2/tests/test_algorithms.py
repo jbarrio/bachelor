@@ -37,9 +37,10 @@ class Geometry(unittest.TestCase):
         self.assertFalse(common.point_in_polygon((5, 3), SQUARE))
 
     def test_visible(self):
-        self.assertFalse(common.visible((0, 3), (6, 3), [SQUARE]))   # atraviesa la zona
+        self.assertFalse(common.visible((0, 3), (6, 3), [SQUARE]))  # atraviesa la zona
         self.assertTrue(common.visible((0, 0), (6, 0), [SQUARE]))    # pasa por debajo
-        # de esquina a esquina por dentro: no corta ningun lado, lo pilla el punto medio
+        # de esquina a esquina por dentro: no corta ningun lado, lo pilla el
+        # punto medio
         self.assertFalse(common.visible((2, 2), (4, 4), [SQUARE]))
 
 
@@ -51,9 +52,9 @@ class Pareto(unittest.TestCase):
 
     def test_pareto_add(self):
         front = common.pareto_add([], (2, 2, 1), [0, 1])
-        front = common.pareto_add(front, (3, 3, 1), [0, 2])          # dominado: no entra
+        front = common.pareto_add(front, (3, 3, 1), [0, 2])  # dominado: no entra
         self.assertEqual([f for f, _ in front], [(2, 2, 1)])
-        front = common.pareto_add(front, (1, 1, 1), [0, 3])          # domina: echa al otro
+        front = common.pareto_add(front, (1, 1, 1), [0, 3])  # domina: echa al otro
         self.assertEqual([f for f, _ in front], [(1, 1, 1)])
 
     def test_hypervolume(self):
@@ -110,7 +111,8 @@ class Algorithms(unittest.TestCase):
                 m = common.build_matrices(instance)
                 front, _, cut = exact_bb.exact_bb(instance, m)
                 self.assertFalse(cut)
-                self.assertEqual(sorted(f for f, _ in front), brute_force(instance, m))
+                self.assertEqual(sorted(f for f, _ in front),
+                                 brute_force(instance, m))
 
     def test_heuristics_never_beat_the_exact_front(self):
         instance = generate.generate(8, seed=22)

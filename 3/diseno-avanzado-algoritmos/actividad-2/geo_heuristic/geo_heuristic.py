@@ -25,11 +25,13 @@ def convex_hull(points):
     lower = []
     upper = []
     for i in order:
-        while len(lower) >= 2 and common.orientation(points[lower[-2]], points[lower[-1]], points[i]) <= 0:
+        while len(lower) >= 2 and common.orientation(
+                points[lower[-2]], points[lower[-1]], points[i]) <= 0:
             lower.pop()
         lower.append(i)
     for i in reversed(order):
-        while len(upper) >= 2 and common.orientation(points[upper[-2]], points[upper[-1]], points[i]) <= 0:
+        while len(upper) >= 2 and common.orientation(
+                points[upper[-2]], points[upper[-1]], points[i]) <= 0:
             upper.pop()
         upper.append(i)
     return lower[:-1] + upper[:-1]
@@ -62,8 +64,9 @@ def insertion_tour(points, cost):
 def geo_heuristic(instance, m, weights=WEIGHTS):
     """Frontera aproximada: un circuito por cada peso w de w*d + (1-w)*r normalizados.
 
-    Cada circuito se evalua en los dos sentidos, porque la bateria no se
-    comporta igual. Coste O(len(weights) * N^3).
+    Cada circuito se evalua tambien en sentido contrario como comprobacion: con
+    la regla de recarga de common.evaluate da los mismos objetivos.
+    Coste O(len(weights) * N^3).
     """
     points = [tuple(p) for p in instance["points"]]
     n = len(points)
@@ -71,10 +74,12 @@ def geo_heuristic(instance, m, weights=WEIGHTS):
     max_r = max(max(row) for row in m["risk"]) or 1.0
     front = []
     for w in weights:
-        cost = [[w * m["dist"][i][j] / max_d + (1 - w) * m["risk"][i][j] / max_r for j in range(n)]
+        cost = [[w * m["dist"][i][j] / max_d + (1 - w) * m["risk"][i][j] / max_r
+                 for j in range(n)]
                 for i in range(n)]
         route = insertion_tour(points, cost)
-        # el circuito es simetrico: pruebo tambien el sentido contrario por la bateria
+        # comprobacion: el sentido contrario da los mismos objetivos (d, r y c son
+        # simetricos y la regla de recarga no depende del sentido)
         for candidate in (route, [0] + route[1:][::-1]):
             result = common.evaluate(candidate, instance, m)
             if result is not None:

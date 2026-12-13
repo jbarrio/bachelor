@@ -88,7 +88,8 @@ def exact_bb(instance, m, max_nodes=MAX_NODES):
                 continue
             visited[v] = True
             route.append(v)
-            search(d + m["dist"][last][v], r + m["risk"][last][v], c + m["cons"][last][v],
+            search(d + m["dist"][last][v], r + m["risk"][last][v],
+                   c + m["cons"][last][v],
                    rest_d - min_d[v], rest_r - min_r[v], rest_c - min_c[v],
                    0.0 if v in stations else spent)
             route.pop()
@@ -107,5 +108,6 @@ if __name__ == "__main__":
     instance = common.load_instance(sys.argv[1])
     m = common.build_matrices(instance)
     front, nodes, cut = exact_bb(instance, m)
-    print("Explored nodes:", nodes, "(cut, not exact)" if cut else "(complete, exact front)")
+    print("Explored nodes:", nodes,
+          "(cut, not exact)" if cut else "(complete, exact front)")
     common.print_front(front)

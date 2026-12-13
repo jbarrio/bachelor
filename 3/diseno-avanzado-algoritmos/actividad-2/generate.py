@@ -32,14 +32,16 @@ def generate(n, nofly=3, zones=4, seed=SEED):
         # que no tapen el hub ni se solapen entre ellas
         if inside_rect(hub, rect, 1.0):
             continue
-        if any(not (rect[2] + 1 < r[0] or r[2] + 1 < rect[0] or rect[3] + 1 < r[1] or r[3] + 1 < rect[1])
+        if any(not (rect[2] + 1 < r[0] or r[2] + 1 < rect[0]
+                    or rect[3] + 1 < r[1] or r[3] + 1 < rect[1])
                for r in rects):
             continue
         rects.append(rect)
 
     points = [hub]
     while len(points) < n + 1:
-        p = (round(rnd.uniform(0.5, SIZE - 0.5), 2), round(rnd.uniform(0.5, SIZE - 0.5), 2))
+        p = (round(rnd.uniform(0.5, SIZE - 0.5), 2),
+             round(rnd.uniform(0.5, SIZE - 0.5), 2))
         if any(inside_rect(p, r, 0.3) for r in rects):
             continue
         if any(math.dist(p, q) < 1.0 for q in points):
@@ -48,7 +50,8 @@ def generate(n, nofly=3, zones=4, seed=SEED):
 
     circles = []
     for _ in range(zones):
-        circles.append([round(rnd.uniform(2, SIZE - 2), 2), round(rnd.uniform(2, SIZE - 2), 2),
+        circles.append([round(rnd.uniform(2, SIZE - 2), 2),
+                        round(rnd.uniform(2, SIZE - 2), 2),
                         round(rnd.uniform(3, 5), 2)])
 
     return {
@@ -73,4 +76,5 @@ if __name__ == "__main__":
         path = os.path.join(folder, f"n{n}.json")
         with open(path, "w") as f:
             json.dump(instance, f, indent=1)
-        print("Generated", path, "with", n, "destinations and", len(instance["nofly"]), "no-fly zones")
+        print("Generated", path, "with", n, "destinations and",
+              len(instance["nofly"]), "no-fly zones")

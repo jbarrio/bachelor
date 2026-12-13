@@ -40,7 +40,7 @@ def metaheuristic(instance, m, seed=SEED, iterations=ITERATIONS, weights=WEIGHTS
 
     for w in weights:
         def cost(route):
-            """Coste escalar: w*d + (1-w)*r normalizados + 0,01 * recargas como desempate."""
+            """Coste: w*d + (1-w)*r normalizados + 0,01 * recargas como desempate."""
             result = common.evaluate(route, instance, m)
             if result is None:
                 # ruta inviable por bateria: penalizo, pero guio por distancia
